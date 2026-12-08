@@ -114,7 +114,7 @@
   .badge.champion-arrive{animation:championArrive .85s ease-out;}
 
 
-  footer{text-align:center;padding:14px;font-size:.72rem;color:#51608c;}
+  footer{text-align:center;padding:14px;font-size:.72rem;color:var(--blue);}
 
 </style>
 </head>
@@ -162,7 +162,7 @@
     </div>
   </main>
 
-  <footer>GA Solutions — SNK MEETS 2026 Tournament Tool</footer>
+  <footer>(C)SNK</footer>
 </div>
 
 <script>
@@ -312,7 +312,7 @@
   var championBox = document.getElementById("champion");
   var championName = document.getElementById("championName");
 
-  function computeLayout(bracketSize){
+  function computeLayout(bracketSize, round0Slots){
     var numRounds = Math.log2(bracketSize);
     var layoutX = [], layoutY = [];
     layoutX[0] = [];
@@ -320,7 +320,17 @@
     for(var L=1; L<=numRounds; L++){
       layoutX[L] = [];
       var prev = layoutX[L-1];
-      for(var j=0;j<prev.length/2;j++) layoutX[L].push((prev[2*j]+prev[2*j+1])/2);
+      for(var j=0;j<prev.length/2;j++){
+        // A bye pair (only one side ever has a real team) has no sibling to average
+        // against -- the seed line and its badge must sit directly above that one
+        // real branch, not at the midpoint with its nonexistent partner.
+        var child0Real = branchHasRealTeam(round0Slots, bracketSize, L-1, 2*j);
+        var child1Real = branchHasRealTeam(round0Slots, bracketSize, L-1, 2*j+1);
+        if(child0Real && child1Real) layoutX[L].push((prev[2*j]+prev[2*j+1])/2);
+        else if(child0Real) layoutX[L].push(prev[2*j]);
+        else if(child1Real) layoutX[L].push(prev[2*j+1]);
+        else layoutX[L].push((prev[2*j]+prev[2*j+1])/2);
+      }
     }
     for(var L2=0; L2<=numRounds; L2++) layoutY[L2] = TOP_MARGIN + (numRounds - L2) * ROUND_GAP_Y;
     var width = SIDE_PAD*2 + bracketSize*LEAF_GAP_X;
@@ -368,7 +378,7 @@
 
   function renderBracket(){
     var bracketSize = state.round0Slots.length;
-    var layout = computeLayout(bracketSize);
+    var layout = computeLayout(bracketSize, state.round0Slots);
     var rounds = computeRounds(state.round0Slots, state.winners);
     var numRounds = layout.numRounds;
 
