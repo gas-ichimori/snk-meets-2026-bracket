@@ -260,7 +260,7 @@
   var randomToggle = document.getElementById("randomToggle");
   var startBtn = document.getElementById("startBtn");
 
-  [4,8,12,16].forEach(function(n){
+  [4,6,8,12,16].forEach(function(n){
     var b = document.createElement("button");
     b.className = "count-btn" + (n === state.teamCount ? " active" : "");
     b.textContent = n + "チーム";
